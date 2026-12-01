@@ -151,6 +151,18 @@ public interface IUnitUserService
      */
     boolean isUserInUnit( int nIdUser, int nIdUnit );
 
+    /**
+     * Tells whether an administrator may add a user to a unit, remove or move him: the user exists and, unless the administrator is an
+     * administrator of the site, has a less privileged level and shares a workgroup with him (or has none), as the lists of the screens offer
+     *
+     * @param currentUser
+     *            the administrator
+     * @param nIdUser
+     *            the id of the user
+     * @return true if the administrator may manage the unit membership of the user
+     */
+    boolean isManageableUser( AdminUser currentUser, int nIdUser );
+
     // CRUD
 
     /**

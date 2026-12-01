@@ -291,6 +291,28 @@ public class UnitUserService implements IUnitUserService
      *            Indicates if this method should allow a user to be in several units, or if it should return false if he is already in a unit.
      * @return true if the user is available, false otherwise
      */
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isManageableUser( AdminUser currentUser, int nIdUser )
+    {
+        AdminUser userToCheck = getUser( nIdUser );
+
+        if ( userToCheck == null || currentUser == null )
+        {
+            return false;
+        }
+
+        return currentUser.isAdmin( ) || isManageableByLevelAndWorkgroup( currentUser, userToCheck );
+    }
+
+    private boolean isManageableByLevelAndWorkgroup( AdminUser currentUser, AdminUser userToCheck )
+    {
+        return currentUser.isParent( userToCheck )
+                && ( haveCommonWorkgroups( currentUser, userToCheck ) || !AdminWorkgroupHome.checkUserHasWorkgroup( userToCheck.getUserId( ) ) );
+    }
+
     private boolean isUserAvailable( AdminUser currentUser, AdminUser userToCheck, Unit unit, boolean bMultiAffectationEnabled )
     {
         List<Unit> listUnits = _unitService.getUnitsByIdUser( userToCheck.getUserId( ), false );
@@ -317,8 +339,7 @@ public class UnitUserService implements IUnitUserService
 
         // Check if the current user is parent to the user to check
         // Then check if they have the same workgroup, or the user to check does not have any workgroup
-        return currentUser.isParent( userToCheck )
-                && ( haveCommonWorkgroups( currentUser, userToCheck ) || !AdminWorkgroupHome.checkUserHasWorkgroup( userToCheck.getUserId( ) ) );
+        return isManageableByLevelAndWorkgroup( currentUser, userToCheck );
     }
 
     /**

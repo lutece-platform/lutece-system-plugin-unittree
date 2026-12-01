@@ -909,6 +909,14 @@ public class UnitJspBean extends PluginAdminPageJspBean
             {
                 int nIdUser = Integer.parseInt( strIdUser );
 
+                // only a user the list offers: existing, of a less privileged level, sharing a workgroup
+                if ( !_unitUserService.isManageableUser( getUser( ), nIdUser ) )
+                {
+                    UrlItem url = new UrlItem( JSP_URL_ADD_USERS );
+                    url.addParameter( PARAMETER_ID_UNIT, strIdUnit );
+                    return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, url.getUrl( ), AdminMessage.TYPE_STOP );
+                }
+
                 if ( _unitUserService.isUserInUnit( nIdUser, nIdUnit ) )
                 {
                 	UrlItem url = new UrlItem( JSP_URL_ADD_USERS );
@@ -1010,6 +1018,13 @@ public class UnitJspBean extends PluginAdminPageJspBean
         Unit unit = _unitService.getUnit( nIdUnit, false );
         Unit selectedUnit = _unitService.getUnit( nIdSelectedUnit, false );
 
+        // the user moved is a member of the source unit, that the administrator may manage
+        if ( ( user != null ) && ( !_unitUserService.isUserInUnit( nIdUser, nIdUnit ) || !_unitUserService.isManageableUser( getUser( ), nIdUser ) ) )
+        {
+            return AdminMessageService.getMessageUrlReturningTo( request, Messages.USER_ACCESS_DENIED, AdminMessage.TYPE_STOP,
+                    getJspOfUnit( request, JSP_URL_MANAGE_UNITS, strIdUnit ) );
+        }
+
         if ( ( user != null ) && ( unit != null ) && ( selectedUnit != null ) )
         {
             try
@@ -1069,6 +1084,12 @@ public class UnitJspBean extends PluginAdminPageJspBean
         int nIdUser = Integer.parseInt( strIdUser );
         Unit unit = _unitService.getUnit( nIdUnit, false );
         AdminUser user = _unitUserService.getUser( nIdUser );
+
+        // the user removed is one the administrator may manage
+        if ( ( user != null ) && !_unitUserService.isManageableUser( getUser( ), nIdUser ) )
+        {
+            return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, JSP_URL_MANAGE_UNITS, AdminMessage.TYPE_STOP );
+        }
 
         if ( ( unit != null ) && ( user != null ) )
         {
