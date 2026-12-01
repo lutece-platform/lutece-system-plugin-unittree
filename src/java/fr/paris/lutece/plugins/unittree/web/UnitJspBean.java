@@ -143,6 +143,8 @@ public class UnitJspBean extends PluginAdminPageJspBean
     private static final String PARAMETER_CANCEL = "cancel";
     private static final String PARAMETER_ID_UNIT = "idUnit";
     private static final String PARAMETER_ID_PARENT = "idParent";
+    // the fields of a unit an administrator edits: never its identifier nor its parent
+    static final Set<String> UNIT_EDITABLE_FIELDS = Set.of( "code", "label", "description" );
     private static final String PARAMETER_ID_USERS = "idUsers";
     private static final String PARAMETER_ID_USER = "idUser";
     private static final String PARAMETER_SESSION = "session";
@@ -639,8 +641,9 @@ public class UnitJspBean extends PluginAdminPageJspBean
 
         Unit unit = new Unit( );
 
-        // Populate the bean
-        populate( unit, request );
+        // Populate the editable fields only: the parent is the one whose permission was checked, never a parameter (idParent, id_parent...)
+        populateEditable( unit, request, UNIT_EDITABLE_FIELDS );
+        unit.setIdParent( nIdParent );
 
         try
         {
@@ -674,10 +677,9 @@ public class UnitJspBean extends PluginAdminPageJspBean
         }
         catch( Exception ex )
         {
-            // Something wrong happened... a database check might be needed
+            // Something wrong happened... a database check might be needed. The creation is transactional: nothing to revert (an identifier that
+            // does not come from the insertion must never be removed)
             AppLogService.error( "{} when creating an unit ", ex.getMessage( ), ex );
-            // Revert
-            _unitService.removeUnit( unit.getIdUnit( ), request );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdParent ) );
@@ -739,8 +741,9 @@ public class UnitJspBean extends PluginAdminPageJspBean
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnit ) );
         }
 
-        // Populate the bean
-        populate( unit, request );
+        // Populate the editable fields only: the unit written is the one whose permission was checked, whatever the parameters (idUnit,
+        // id_unit, idParent...)
+        populateEditable( unit, request, UNIT_EDITABLE_FIELDS );
 
         try
         {
