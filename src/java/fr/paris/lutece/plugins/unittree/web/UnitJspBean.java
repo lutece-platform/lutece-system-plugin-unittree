@@ -1234,8 +1234,11 @@ public class UnitJspBean extends PluginAdminPageJspBean
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnitToMove ) );
         }
 
-        // Check permissions, as the move page does
-        if ( !_unitService.isAuthorized( unitToMove, UnitResourceIdService.PERMISSION_MOVE_UNIT, getUser( ), UnittreeRBACRecursiveType.PARENT_RECURSIVE ) )
+        // Check permissions, as the move page does, and on the new parent those of the creation of a sub unit: the moved units inherit the
+        // permissions of their new ancestors
+        if ( !_unitService.isAuthorized( unitToMove, UnitResourceIdService.PERMISSION_MOVE_UNIT, getUser( ), UnittreeRBACRecursiveType.PARENT_RECURSIVE )
+                || !_unitService.isAuthorized( unitParent, UnitResourceIdService.PERMISSION_CREATE, getUser( ), UnittreeRBACRecursiveType.PARENT_RECURSIVE )
+                || !_unitService.canCreateSubUnit( nIdUnitParent ) )
         {
             return AdminMessageService.getMessageUrlReturningTo( request, Messages.USER_ACCESS_DENIED, AdminMessage.TYPE_STOP,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnitToMove ) );
