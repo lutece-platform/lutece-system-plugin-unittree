@@ -34,6 +34,7 @@
 package fr.paris.lutece.plugins.unittree.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.ArrayList;
@@ -166,6 +167,48 @@ public class UnitJspBeanPermissionTest extends LuteceTestCase
         _bean.doMoveSubTree( request );
 
         assertEquals( Unit.ID_ROOT, UnitHome.findByPrimaryKey( _nIdUnitA ).getIdParent( ) );
+    }
+
+    /**
+     * U01-4: the move page offers as new parent only the units the move accepts (permission to create a sub unit); the others stay listed, to go
+     * down to their sub units, but cannot be chosen
+     */
+    @Test
+    public void testMovePageOffersOnlyTheParentsTheMoveAccepts( ) throws Exception
+    {
+        int nIdUnitC = createUnit( Unit.ID_ROOT, "junit_perm_c" );
+        for ( int nIdUnit : new int [ ] { _nIdUnitA, nIdUnitC } )
+        {
+            RBAC rbac = new RBAC( );
+            rbac.setRoleKey( ROLE );
+            rbac.setResourceTypeKey( Unit.RESOURCE_TYPE );
+            rbac.setResourceId( String.valueOf( nIdUnit ) );
+            rbac.setPermissionKey( RBAC.WILDCARD_PERMISSIONS_KEY );
+            _listRbac.add( RBACHome.create( rbac ) );
+        }
+        AdminUser user = new AdminUser( );
+        user.setUserLevel( 1 );
+        user.setRoles( Map.of( ROLE, new RBACRole( ROLE, ROLE ) ) );
+
+        MockHttpServletRequest request = request( user, "jsp/admin/plugins/unittree/DoMoveSubTree.jsp" );
+        request.setParameter( "idUnit", String.valueOf( _nIdUnitA ) );
+        request.setParameter( "idUnitParent", String.valueOf( Unit.ID_ROOT ) );
+
+        String strHtml = _bean.getMoveSubTree( request );
+
+        assertTrue( isDisabledRadio( strHtml, _nIdUnitB ), "B: no permission to create under it" );
+        assertFalse( isDisabledRadio( strHtml, nIdUnitC ), "C: the move accepts it" );
+        assertFalse( strHtml.contains( "id=\"idUnitParent_" + _nIdUnitA + "\"" ), "the unit moved is not offered" );
+    }
+
+    private static boolean isDisabledRadio( String strHtml, int nIdUnit )
+    {
+        String strId = "id=\"idUnitParent_" + nIdUnit + "\"";
+        int nIndex = strHtml.indexOf( strId );
+        assertTrue( nIndex >= 0, "unit " + nIdUnit + " listed" );
+        int nStart = strHtml.lastIndexOf( '<', nIndex );
+        int nEnd = strHtml.indexOf( '>', nIndex );
+        return strHtml.substring( nStart, nEnd ).contains( "disabled" );
     }
 
     /**

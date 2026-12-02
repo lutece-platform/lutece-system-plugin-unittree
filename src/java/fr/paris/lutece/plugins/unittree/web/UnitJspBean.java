@@ -122,6 +122,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
     // MARKS
     private static final String MARK_UNIT_TREE = "unitTree";
     private static final String MARK_PARENT_UNIT = "parentUnit";
+    private static final String MARK_SELECTABLE_UNIT_IDS = "selectable_unit_ids";
     private static final String MARK_LIST_SUB_UNITS = "listSubUnits";
     private static final String MARK_LIST_UNIT_ACTIONS = "listUnitActions";
     private static final String MARK_LIST_UNIT_USER_ACTIONS = "listUnitUserActions";
@@ -1195,6 +1196,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
         model.put( MARK_UNIT_TO_MOVE, unitToMove );
         model.put( MARK_UNIT, unit );
         model.put( MARK_LIST_SUB_UNITS, listSubUnits );
+        model.put( MARK_SELECTABLE_UNIT_IDS, getSelectableParentIds( listSubUnits ) );
         model.put( SecurityTokenService.MARK_TOKEN, getSecurityTokenService( ).getToken( request, JSP_URL_DO_MOVE_SUB_TREE ) );
 
         HtmlTemplate template = AppTemplateService.getTemplate( TEMPLATE_MOVE_SUB_UNIT, getLocale( ), model );
@@ -1266,6 +1268,30 @@ public class UnitJspBean extends PluginAdminPageJspBean
     }
 
     // PRIVATE METHODS
+
+    /**
+     * The units of a list that the move accepts as new parent: the permission to create a sub unit on them, and a unit that may have sub units. The
+     * other ones are still shown, to go down to their sub units, but cannot be chosen.
+     *
+     * @param listUnits
+     *            the units shown by the move page
+     * @return the ids of the units that can be chosen
+     */
+    private List<Integer> getSelectableParentIds( List<Unit> listUnits )
+    {
+        List<Integer> listSelectableIds = new ArrayList<>( );
+
+        for ( Unit unit : listUnits )
+        {
+            if ( _unitService.isAuthorized( unit, UnitResourceIdService.PERMISSION_CREATE, getUser( ), UnittreeRBACRecursiveType.PARENT_RECURSIVE )
+                    && _unitService.canCreateSubUnit( unit.getIdUnit( ) ) )
+            {
+                listSelectableIds.add( unit.getIdUnit( ) );
+            }
+        }
+
+        return listSelectableIds;
+    }
 
     /**
      * Return the url of a jsp of a unit

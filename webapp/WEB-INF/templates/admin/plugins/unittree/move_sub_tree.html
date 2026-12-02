@@ -18,7 +18,8 @@
 			<@fieldSet legend='#i18n{unittree.moveSubTree.labelNewParentUnit}'>
 					<#list listSubUnits as subUnit>
 						<@div class='d-flex align-items-center gap-2'>
-							<@radioButton id='idUnitParent_${subUnit.idUnit!}' labelKey='${subUnit.label!}' name='idUnitParent' value='${subUnit.idUnit!}' labelClass='d-inline-block' />
+							<#-- a unit the move would refuse as parent is shown, to go down to its sub units, but cannot be chosen -->
+							<@radioButton id='idUnitParent_${subUnit.idUnit!}' labelKey='${subUnit.label!}' name='idUnitParent' value='${subUnit.idUnit!}' labelClass='d-inline-block' disabled=!( selectable_unit_ids?? && selectable_unit_ids?seq_contains( subUnit.idUnit ) ) />
 							<@aButton href='jsp/admin/plugins/unittree/MoveSubTree.jsp?idUnit=${unitToMove.idUnit!}&idUnitParent=${subUnit.idUnit!}' title=i18n( 'unittree.moveUser.labelShowSubUnits', subUnit.label! ) hideTitle=['all'] buttonIcon='folder-open' size='sm' color='link' />
 						</@div>
 					</#list>
@@ -30,7 +31,7 @@
 			</#if>
 			<@formGroup>
 				<@input type='hidden' name='idUnit' value='${unitToMove.idUnit!}' />
-				<#if listSubUnits?? && listSubUnits?has_content>
+				<#if selectable_unit_ids?? && selectable_unit_ids?has_content>
 				<@button type='submit' name='move' value='#i18n{unittree.moveUser.btnMove}' buttonIcon='check' title='#i18n{unittree.moveUser.btnMove}' />
 				</#if>
 				<@button type='submit' name='cancel' value='#i18n{portal.util.labelCancel}' buttonIcon='times' title='#i18n{portal.util.labelCancel}' cancel=true />
