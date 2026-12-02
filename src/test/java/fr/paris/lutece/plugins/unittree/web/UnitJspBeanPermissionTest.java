@@ -176,11 +176,13 @@ public class UnitJspBeanPermissionTest extends LuteceTestCase
     {
         MockHttpServletRequest request = request( new AdminUser( ), "jsp/admin/plugins/unittree/DoAddUsers.jsp" );
         request.setParameter( "idUnit", String.valueOf( _nIdUnitA ) );
-        request.setParameter( "idUsers", String.valueOf( ID_MISSING_USER ) );
+        request.addParameter( "idUsers", "1" );
+        request.addParameter( "idUsers", String.valueOf( ID_MISSING_USER ) );
 
         _bean.doAddUsers( request );
 
         assertFalse( _unitUserService.isUserInUnit( ID_MISSING_USER, _nIdUnitA ) );
+        assertFalse( _unitUserService.isUserInUnit( 1, _nIdUnitA ), "nothing is added when one user of the list is refused" );
     }
 
     /**

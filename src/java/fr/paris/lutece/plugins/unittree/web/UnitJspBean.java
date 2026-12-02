@@ -905,31 +905,36 @@ public class UnitJspBean extends PluginAdminPageJspBean
         }
 
         int nIdUnit = Integer.parseInt( strIdUnit );
+        List<Integer> listUsersToAdd = new ArrayList<>( );
 
+        // the whole list is checked before any user is added
         for ( String strIdUser : listIdUsers )
         {
             if ( StringUtils.isNotBlank( strIdUser ) && StringUtils.isNumeric( strIdUser ) )
             {
                 int nIdUser = Integer.parseInt( strIdUser );
+                UrlItem url = new UrlItem( JSP_URL_ADD_USERS );
+                url.addParameter( PARAMETER_ID_UNIT, strIdUnit );
 
                 // only a user the list offers: existing, of a less privileged level, sharing a workgroup
                 if ( !_unitUserService.isManageableUser( getUser( ), nIdUser ) )
                 {
-                    UrlItem url = new UrlItem( JSP_URL_ADD_USERS );
-                    url.addParameter( PARAMETER_ID_UNIT, strIdUnit );
                     return AdminMessageService.getMessageUrl( request, Messages.USER_ACCESS_DENIED, url.getUrl( ), AdminMessage.TYPE_STOP );
                 }
 
                 if ( _unitUserService.isUserInUnit( nIdUser, nIdUnit ) )
                 {
-                	UrlItem url = new UrlItem( JSP_URL_ADD_USERS );
-                	url.addParameter( PARAMETER_ID_UNIT, strIdUnit );
                     return AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_USER_ALREADY_IN_UNIT, url.getUrl( ), AdminMessage.TYPE_STOP );
                 }
 
-                _unitUserService.doProcessAddUser( nIdUser, getUser( ), request );
-                _unitUserService.addUserToUnit( nIdUnit, nIdUser );
+                listUsersToAdd.add( nIdUser );
             }
+        }
+
+        for ( int nIdUser : listUsersToAdd )
+        {
+            _unitUserService.doProcessAddUser( nIdUser, getUser( ), request );
+            _unitUserService.addUserToUnit( nIdUnit, nIdUser );
         }
 
         UrlItem url = new UrlItem( JSP_MANAGE_UNITS );
