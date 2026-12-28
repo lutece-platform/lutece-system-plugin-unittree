@@ -65,7 +65,8 @@ import fr.paris.lutece.portal.business.user.AdminUser;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.util.ReferenceList;
 import fr.paris.lutece.util.xml.XmlUtil;
@@ -82,6 +83,7 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class UnitService implements IUnitService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     // XML TAGS
     private static final String TAG_UNITS = "units";
@@ -514,7 +516,7 @@ public class UnitService implements IUnitService
         }
         catch( ResourceNotFoundException|IOException e )
         {       	
-        	AppLogService.error( "Unable to find the following file : {}{}", PATH_XSL, FILE_TREE_XSL );
+        	LOGGER.error( "Unable to find the following file : {}{}", PATH_XSL, FILE_TREE_XSL );
         	throw new AppException( e.getMessage( ), e );
         }       
     }

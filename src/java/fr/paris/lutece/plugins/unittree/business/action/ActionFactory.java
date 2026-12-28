@@ -33,7 +33,8 @@
  */
 package fr.paris.lutece.plugins.unittree.business.action;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.literal.NamedLiteral;
 import jakarta.enterprise.inject.spi.CDI;
@@ -49,6 +50,7 @@ import jakarta.enterprise.inject.spi.CDI;
 @ApplicationScoped
 public class ActionFactory implements IActionFactory
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * {@inheritDoc}
      */
@@ -63,7 +65,7 @@ public class ActionFactory implements IActionFactory
         }
         catch( Exception e )
         {
-        	AppLogService.debug( "ActionFactory ERROR : could not load {} action - CAUSE : {}", strActionType, e.getMessage( ) );
+        	LOGGER.debug( "ActionFactory ERROR : could not load {} action - CAUSE : {}", strActionType, e.getMessage( ) );
         }
 
         // If no action is defined for strActionType, then create a DefaultAction

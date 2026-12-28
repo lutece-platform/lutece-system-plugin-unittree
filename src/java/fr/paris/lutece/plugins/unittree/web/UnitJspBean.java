@@ -67,7 +67,8 @@ import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.plugin.PluginService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.web.admin.PluginAdminPageJspBean;
 import fr.paris.lutece.portal.web.constants.Messages;
@@ -94,6 +95,7 @@ import jakarta.validation.ConstraintViolation;
 @Named
 public class UnitJspBean extends PluginAdminPageJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     public static final String RIGHT_MANAGE_UNITS = "UNITS_MANAGEMENT";
     private static final long serialVersionUID = 5997434357453313400L;
 
@@ -218,7 +220,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
 
         if ( action != null )
         {
-            AppLogService.debug( "Processing unittree action {}", action.getName( ) );
+            LOGGER.debug( "Processing unittree action {}", action.getName( ) );
 
             return action.process( request, response, getUser( ), _unitUserSearchFields );
         }
@@ -680,7 +682,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
         {
             // Something wrong happened... a database check might be needed. The creation is transactional: nothing to revert (an identifier that
             // does not come from the insertion must never be removed)
-            AppLogService.error( "{} when creating an unit ", ex.getMessage( ), ex );
+            LOGGER.error( "Error when creating an unit", ex );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdParent ) );
@@ -779,7 +781,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
         catch( Exception ex )
         {
             // Something wrong happened... a database check might be needed
-            AppLogService.error( "{} when modifying an unit ", ex.getMessage( ), ex );
+            LOGGER.error( "Error when modifying an unit", ex );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnit ) );
@@ -851,7 +853,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                AppLogService.error( "{} when deleting an unit ", ex.getMessage( ), ex );
+                LOGGER.error( "Error when deleting an unit", ex );
 
                 return AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_GENERIC_MESSAGE, JSP_URL_MANAGE_UNITS, AdminMessage.TYPE_ERROR );
             }
@@ -1048,7 +1050,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                AppLogService.error( "{} when moving a user ", ex.getMessage( ), ex );
+                LOGGER.error( "Error when moving a user", ex );
 
                 return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                         getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnit ) );
@@ -1110,7 +1112,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                AppLogService.error( "{} when deleting a user ", ex.getMessage( ), ex );
+                LOGGER.error( "Error when deleting a user", ex );
 
                 return AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_GENERIC_MESSAGE, JSP_URL_MANAGE_UNITS, AdminMessage.TYPE_ERROR );
             }
