@@ -682,7 +682,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
         {
             // Something wrong happened... a database check might be needed. The creation is transactional: nothing to revert (an identifier that
             // does not come from the insertion must never be removed)
-            LOGGER.error( "Error when creating an unit", ex );
+            LOGGER.error( "The unit could not be created under the unit {}, nothing is saved", nIdParent, ex );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdParent ) );
@@ -781,7 +781,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
         catch( Exception ex )
         {
             // Something wrong happened... a database check might be needed
-            LOGGER.error( "Error when modifying an unit", ex );
+            LOGGER.error( "The unit {} could not be modified", nIdUnit, ex );
 
             return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                     getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnit ) );
@@ -853,7 +853,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                LOGGER.error( "Error when deleting an unit", ex );
+                LOGGER.error( "The unit {} could not be deleted", nIdUnit, ex );
 
                 return AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_GENERIC_MESSAGE, JSP_URL_MANAGE_UNITS, AdminMessage.TYPE_ERROR );
             }
@@ -1050,7 +1050,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                LOGGER.error( "Error when moving a user", ex );
+                LOGGER.error( "The user {} could not be moved from the unit {} to the unit {}: check the units of this user", nIdUser, nIdUnit, nIdSelectedUnit, ex );
 
                 return AdminMessageService.getMessageUrlReturningTo( request, MESSAGE_ERROR_GENERIC_MESSAGE, AdminMessage.TYPE_ERROR,
                         getJspOfUnit( request, JSP_URL_MANAGE_UNITS, nIdUnit ) );
@@ -1112,7 +1112,7 @@ public class UnitJspBean extends PluginAdminPageJspBean
             catch( Exception ex )
             {
                 // Something wrong happened... a database check might be needed
-                LOGGER.error( "Error when deleting a user", ex );
+                LOGGER.error( "The user {} could not be removed from the unit {}", nIdUser, nIdUnit, ex );
 
                 return AdminMessageService.getMessageUrl( request, MESSAGE_ERROR_GENERIC_MESSAGE, JSP_URL_MANAGE_UNITS, AdminMessage.TYPE_ERROR );
             }
