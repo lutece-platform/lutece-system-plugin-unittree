@@ -35,12 +35,14 @@ package fr.paris.lutece.plugins.unittree.web.action;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import fr.paris.lutece.plugins.unittree.business.unit.Unit;
 import fr.paris.lutece.portal.business.user.AdminUser;
+import fr.paris.lutece.portal.business.user.AdminUserHome;
 import fr.paris.lutece.portal.service.admin.AccessDeniedException;
 import fr.paris.lutece.test.AdminUserUtils;
 import fr.paris.lutece.test.LuteceTestCase;
@@ -51,6 +53,9 @@ import fr.paris.lutece.test.mocks.MockHttpServletRequest;
  */
 public class UnitUserSearchFieldsTest extends LuteceTestCase
 {
+    private static final int ID_USER = 987001;
+    private static final int LEVEL_LOW = 3;
+
     /**
      * The search fields of a new session are built without request: the first request may be a sort or a page change (parameter "session")
      */
@@ -70,5 +75,59 @@ public class UnitUserSearchFieldsTest extends LuteceTestCase
         new UnitUserSearchFields( ).fillModelForUserSearchForm( new ArrayList<>( ), "jsp/admin/plugins/unittree/ManageUnits.jsp", request, model, unit );
 
         assertNotNull( model.get( "paginator" ) );
+    }
+
+    /**
+     * The search kept in the session gives the users that the current user may see, with his present level
+     */
+    @Test
+    public void testUsersOfTheKeptSearchFollowTheCurrentUser( ) throws AccessDeniedException
+    {
+        AdminUser listedUser = AdminUserHome.findUserByLogin( "admin" );
+        AdminUser currentUser = new AdminUser( );
+        currentUser.setUserId( ID_USER );
+        MockHttpServletRequest requestSearch = new MockHttpServletRequest( );
+        for ( String strCriterion : List.of( "search_access_code", "search_first_name", "search_last_name", "search_email" ) )
+        {
+            requestSearch.setParameter( strCriterion, "" );
+        }
+        requestSearch.setParameter( "search_status", "-1" );
+        requestSearch.setParameter( "search_user_level", "-1" );
+        AdminUserUtils.registerAdminUser( requestSearch, currentUser );
+        UnitUserSearchFields searchFields = new UnitUserSearchFields( requestSearch );
+
+        assertTrue( isListed( searchFields, listedUser, requestSearch ), "search of an administrator of all the levels" );
+        assertTrue( isListed( searchFields, listedUser, getRequest( currentUser ) ), "kept search, same user" );
+
+        AdminUser otherUser = new AdminUser( );
+        otherUser.setUserId( ID_USER + 1 );
+        otherUser.setUserLevel( LEVEL_LOW );
+        assertFalse( isListed( searchFields, listedUser, getRequest( otherUser ) ), "another user, of a lower level" );
+
+        assertTrue( isListed( searchFields, listedUser, getRequest( currentUser ) ), "the first user again" );
+
+        AdminUser sameUser = new AdminUser( );
+        sameUser.setUserId( ID_USER );
+        sameUser.setUserLevel( LEVEL_LOW );
+        assertFalse( isListed( searchFields, listedUser, getRequest( sameUser ) ), "the first user, whose level was changed" );
+    }
+
+    private static MockHttpServletRequest getRequest( AdminUser user )
+    {
+        MockHttpServletRequest request = new MockHttpServletRequest( );
+        request.setParameter( "session", "session" );
+        AdminUserUtils.registerAdminUser( request, user );
+        return request;
+    }
+
+    private static boolean isListed( UnitUserSearchFields searchFields, AdminUser listedUser, MockHttpServletRequest request ) throws AccessDeniedException
+    {
+        Unit unit = new Unit( );
+        unit.setIdUnit( Unit.ID_ROOT );
+        Map<String, Object> model = new HashMap<>( );
+
+        searchFields.fillModelForUserSearchForm( List.of( listedUser ), "jsp/admin/plugins/unittree/ManageUnits.jsp", request, model, unit );
+
+        return ( (List<?>) model.get( "listUsers" ) ).stream( ).anyMatch( user -> ( (AdminUser) user ).getUserId( ) == listedUser.getUserId( ) );
     }
 }

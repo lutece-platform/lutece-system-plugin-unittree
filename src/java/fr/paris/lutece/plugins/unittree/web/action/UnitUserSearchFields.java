@@ -83,8 +83,7 @@ public class UnitUserSearchFields extends DefaultUnitSearchFields
     // MESSAGES
     private static final String MESSAGE_ERROR_USER_NOT_LOGGED = "unittree.message.error.userNotLogged";
 
-    // SERVICES
-    private AdminUser _user;
+    // VARIABLES
     private AdminUserFilter _auFilter = new AdminUserFilter( );
 
     /**
@@ -99,12 +98,11 @@ public class UnitUserSearchFields extends DefaultUnitSearchFields
      * Constructor
      * 
      * @param request
-     *            the HTTP request
+     *            the HTTP request, not used: the user is read from the request of each display
      */
     public UnitUserSearchFields( HttpServletRequest request )
     {
         super( );
-        _user = AdminUserService.getAdminUser( request );
     }
 
     /**
@@ -114,13 +112,10 @@ public class UnitUserSearchFields extends DefaultUnitSearchFields
     public void fillModelForUserSearchForm( List<AdminUser> listUsers, String strBaseUrl, HttpServletRequest request, Map<String, Object> model, Unit unit )
             throws AccessDeniedException
     {
-        if ( _user == null )
-        {
-            // Search fields of a new session, built without request: the first request may keep the parameter "session"
-            _user = AdminUserService.getAdminUser( request );
-        }
+        // The search fields are kept in the session, not the user: the list depends on the current user and on his present level
+        AdminUser currentUser = AdminUserService.getAdminUser( request );
 
-        if ( _user == null )
+        if ( currentUser == null )
         {
             String strErrorMessage = I18nService.getLocalizedString( MESSAGE_ERROR_USER_NOT_LOGGED, request.getLocale( ) );
             throw new AccessDeniedException( strErrorMessage );
@@ -150,7 +145,7 @@ public class UnitUserSearchFields extends DefaultUnitSearchFields
                 }
             }
 
-            if ( bIsFiltered && ( _user.isParent( filteredUser ) || ( _user.isAdmin( ) ) ) )
+            if ( bIsFiltered && ( currentUser.isParent( filteredUser ) || ( currentUser.isAdmin( ) ) ) )
             {
                 listFilteredUsers.add( filteredUser );
             }
@@ -183,7 +178,7 @@ public class UnitUserSearchFields extends DefaultUnitSearchFields
                 AbstractPaginator.PARAMETER_PAGE_INDEX, getCurrentPageIndex( ), request.getLocale( ) );
 
         // USER LEVEL
-        Collection<Level> filteredLevels = LevelHome.getLevelsList( ).stream( ).filter( level -> _user.isAdmin( ) || _user.hasRights( level.getId( ) ) )
+        Collection<Level> filteredLevels = LevelHome.getLevelsList( ).stream( ).filter( level -> currentUser.isAdmin( ) || currentUser.hasRights( level.getId( ) ) )
                 .collect( Collectors.toList( ) );
 
         model.put( MARK_USER_LEVELS_LIST, filteredLevels );
